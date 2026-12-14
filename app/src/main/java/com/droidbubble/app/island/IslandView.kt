@@ -401,6 +401,11 @@ fun extractMediaAccentColor(bitmap: Bitmap?): Color {
 
 private val LocalIslandHapticsEnabled = androidx.compose.runtime.compositionLocalOf { true }
 private val LocalIslandGlassEnabled = androidx.compose.runtime.compositionLocalOf { false }
+// Extra camera cut-out clearance relative to the default center gap (user-configurable in Island Dimensions)
+private val LocalCutoutGapDelta = androidx.compose.runtime.compositionLocalOf { 0.dp }
+
+@Composable
+private fun cutoutGap(base: Dp): Dp = (base + LocalCutoutGapDelta.current).coerceAtLeast(0.dp)
 
 private fun glassButtonHighlightBorder(): BorderStroke = BorderStroke(
     width = 0.85.dp,
@@ -841,7 +846,8 @@ fun IslandOverlayRoot(
 ) {
     androidx.compose.runtime.CompositionLocalProvider(
         LocalIslandHapticsEnabled provides settings.hapticsEnabled,
-        LocalIslandGlassEnabled provides settings.isGlass
+        LocalIslandGlassEnabled provides settings.isGlass,
+        LocalCutoutGapDelta provides (settings.cutoutGapDp - IslandSettings.DEFAULT_CUTOUT_GAP_DP).dp
     ) {
     val isExpanded by IslandStateManager.isExpanded.collectAsState()
     val isPopIn by IslandStateManager.isPopInActive.collectAsState()
@@ -3338,8 +3344,8 @@ fun IslandOverlayRoot(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .padding(
-                                        start = if (settings.isLeftCutout) 38.dp else 10.dp,
-                                        end = if (settings.isRightCutout) 38.dp else 10.dp
+                                        start = if (settings.isLeftCutout) cutoutGap(38.dp) else 10.dp,
+                                        end = if (settings.isRightCutout) cutoutGap(38.dp) else 10.dp
                                     )
                                     .graphicsLayer { alpha = chargingContentAlpha },
                                 verticalAlignment = Alignment.CenterVertically,
@@ -3421,7 +3427,7 @@ fun IslandOverlayRoot(
                                 }
 
                                 // Center: 36dp deadzone strictly over camera cutout
-                                Spacer(modifier = Modifier.width(36.dp))
+                                Spacer(modifier = Modifier.width(cutoutGap(36.dp)))
 
                                 // Right: Current battery percentage in mint green + glowing lightning bolt
                                 Box(
@@ -3477,8 +3483,8 @@ fun IslandOverlayRoot(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .padding(
-                                        start = if (settings.isLeftCutout) 38.dp else 12.dp,
-                                        end = if (settings.isRightCutout) 38.dp else 12.dp
+                                        start = if (settings.isLeftCutout) cutoutGap(38.dp) else 12.dp,
+                                        end = if (settings.isRightCutout) cutoutGap(38.dp) else 12.dp
                                     )
                                     .graphicsLayer { alpha = unlockContentAlpha },
                                 verticalAlignment = Alignment.CenterVertically,
@@ -3530,7 +3536,7 @@ fun IslandOverlayRoot(
                                 }
 
                                 // Center: 36dp deadzone strictly over camera cutout
-                                Spacer(modifier = Modifier.width(36.dp))
+                                Spacer(modifier = Modifier.width(cutoutGap(36.dp)))
 
                                 // Right: Checkmark at the slight edge of the island with smooth bounce growth animation
                                 Box(
@@ -4714,8 +4720,8 @@ fun CompactContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(
-                    start = if (isLeftCutout) 38.dp else if (isCompactDual) 11.dp else 10.dp,
-                    end = if (isRightCutout) 38.dp else if (isCompactDual) 11.dp else 10.dp
+                    start = if (isLeftCutout) cutoutGap(38.dp) else if (isCompactDual) 11.dp else 10.dp,
+                    end = if (isRightCutout) cutoutGap(38.dp) else if (isCompactDual) 11.dp else 10.dp
                 ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(7.dp, if (isLeftCutout) Alignment.End else Alignment.Start)
@@ -4771,7 +4777,7 @@ fun CompactContent(
             }
 
             // Camera punch-hole deadzone
-            Spacer(modifier = Modifier.width(centerSpacerWidth))
+            Spacer(modifier = Modifier.width(cutoutGap(centerSpacerWidth)))
 
             // Trailing content: Pinned strictly to the right of the camera punch hole
             Box(
@@ -7861,8 +7867,8 @@ private fun BluetoothModePill(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(
-                    start = if (isLeftCutout) 38.dp else 12.dp,
-                    end = if (isRightCutout) 38.dp else 12.dp
+                    start = if (isLeftCutout) cutoutGap(38.dp) else 12.dp,
+                    end = if (isRightCutout) cutoutGap(38.dp) else 12.dp
                 )
                 .graphicsLayer { alpha = bluetoothContentAlpha },
             verticalAlignment = Alignment.CenterVertically,
@@ -7909,7 +7915,7 @@ private fun BluetoothModePill(
                 )
             }
 
-            Spacer(modifier = Modifier.width(36.dp))
+            Spacer(modifier = Modifier.width(cutoutGap(36.dp)))
 
             Box(
                 modifier = Modifier.weight(1f),
@@ -7974,8 +7980,8 @@ private fun RingerModePill(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(
-                    start = if (isLeftCutout) 38.dp else 12.dp,
-                    end = if (isRightCutout) 38.dp else 12.dp
+                    start = if (isLeftCutout) cutoutGap(38.dp) else 12.dp,
+                    end = if (isRightCutout) cutoutGap(38.dp) else 12.dp
                 )
                 .graphicsLayer { alpha = ringerContentAlpha },
             verticalAlignment = Alignment.CenterVertically,
@@ -8046,7 +8052,7 @@ private fun RingerModePill(
                 )
             }
 
-            Spacer(modifier = Modifier.width(28.dp))
+            Spacer(modifier = Modifier.width(cutoutGap(28.dp)))
 
             Box(
                 modifier = Modifier.weight(1.15f),
@@ -8124,8 +8130,8 @@ private fun AirplaneModePill(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(
-                    start = if (isLeftCutout) 38.dp else 12.dp,
-                    end = if (isRightCutout) 38.dp else 12.dp
+                    start = if (isLeftCutout) cutoutGap(38.dp) else 12.dp,
+                    end = if (isRightCutout) cutoutGap(38.dp) else 12.dp
                 )
                 .graphicsLayer { alpha = airplaneContentAlpha },
             verticalAlignment = Alignment.CenterVertically,
@@ -8190,7 +8196,7 @@ private fun AirplaneModePill(
                 )
             }
 
-            Spacer(modifier = Modifier.width(28.dp))
+            Spacer(modifier = Modifier.width(cutoutGap(28.dp)))
 
             Box(
                 modifier = Modifier.weight(1.15f),
@@ -8385,8 +8391,8 @@ private fun TaskConfirmationPill(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(
-                    start = if (isLeftCutout) 38.dp else 12.dp,
-                    end = if (isRightCutout) 38.dp else 12.dp
+                    start = if (isLeftCutout) cutoutGap(38.dp) else 12.dp,
+                    end = if (isRightCutout) cutoutGap(38.dp) else 12.dp
                 )
                 .graphicsLayer { alpha = contentAlpha },
             verticalAlignment = Alignment.CenterVertically,
@@ -8430,7 +8436,7 @@ private fun TaskConfirmationPill(
                 )
             }
 
-            Spacer(modifier = Modifier.width(28.dp))
+            Spacer(modifier = Modifier.width(cutoutGap(28.dp)))
 
             Box(
                 modifier = Modifier.weight(1f),
@@ -8480,8 +8486,8 @@ private fun ClipboardPill(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(
-                    start = if (isLeftCutout) 38.dp else 12.dp,
-                    end = if (isRightCutout) 38.dp else 12.dp
+                    start = if (isLeftCutout) cutoutGap(38.dp) else 12.dp,
+                    end = if (isRightCutout) cutoutGap(38.dp) else 12.dp
                 )
                 .graphicsLayer { alpha = contentAlpha },
             verticalAlignment = Alignment.CenterVertically,
@@ -8525,7 +8531,7 @@ private fun ClipboardPill(
                 )
             }
 
-            Spacer(modifier = Modifier.width(28.dp))
+            Spacer(modifier = Modifier.width(cutoutGap(28.dp)))
 
             Box(
                 modifier = Modifier.weight(1f),

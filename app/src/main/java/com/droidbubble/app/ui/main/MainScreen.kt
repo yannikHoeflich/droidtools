@@ -2868,6 +2868,16 @@ fun DimensionsPage(
                         )
                     }
 
+                    SettingsCardItem(position = GroupPosition.MIDDLE) {
+                        SliderSettingItem(
+                            label = "Camera Cut-out Gap",
+                            value = settings.cutoutGapDp.toFloat(),
+                            unit = "dp",
+                            valueRange = 0f..60f,
+                            onValueChange = { onUpdateSettings { s -> s.copy(cutoutGapDp = it.roundToInt()) } }
+                        )
+                    }
+
                     SettingsCardItem(position = GroupPosition.BOTTOM) {
                         SliderSettingItem(
                             label = "Expanded Card Scale",
